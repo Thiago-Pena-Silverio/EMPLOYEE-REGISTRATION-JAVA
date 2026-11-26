@@ -1,0 +1,9 @@
+fieldset{
+    width: 25%;
+    background-color: aliceblue;
+}
+
+#erro{
+    color: red;
+    font-size: 30pt;
+}
