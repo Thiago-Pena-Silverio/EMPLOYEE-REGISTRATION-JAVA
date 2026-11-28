@@ -1,6 +1,5 @@
-<%@page import="java.util.ArrayList"%>
-<%@page import="modelo.Funcionario"%>
-<%@page import="modelo.Funcionario"%>
+<%@page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -11,49 +10,31 @@
     </head>
     <body>
         <fieldset>
-            <legend>Cadastro de Funcion·rio</legend>
+            <legend>Cadastro de Funcion√°rio</legend>
             <form method="post" action="controle">
                 <p>Nome</p>
                 <p><input type="text" name="nome" required></p>
                 <p>Cargo</p>
                 <p><input type="text" name="cargo" required></p>
-                <p>Sal·rio</p>
+                <p>Sal√°rio</p>
                 <p><input type="number" step="0.01" name="sal" required></p>
                 <p><input type="submit" value="CADASTRAR"></p>
             </form>
-            <%
-                Object object = request.getAttribute("sucesso");
-                if (object != null) {
-                    String sucesso = (String) object;
-                    out.print(sucesso);
-                }
-            %>
+            <c:out value="${sucesso}"/>
         </fieldset>
-        <%
-            Object listaObjeto = request.getAttribute("lista");
-            if (listaObjeto != null) {
-        %>
-        <div id="table">
-            <table border="solid">
-                <%
-                        ArrayList<Funcionario> lista
-                                = (ArrayList<Funcionario>) listaObjeto;
-                        out.print("<th>Nome</th><th>Cargo</th><th>Sal·rio</th><tr>");
-                        for (Funcionario f : lista) {
-                            out.print("<td>");
-                            out.print(f.getNome());
-                            out.print("</td>");
-                            out.print("<td>");
-                            out.print(f.getCargo());
-                            out.print("</td>");
-                            out.print("<td>");
-                            out.print(f.getSal());
-                            out.print("</td><tr>");
-
-                        }
-                    }
-                %>
+        <c:if test="${not empty lista}">
+            <table>
+                <thead><tr><th>Nome</th><th>Cargo</th><th>Sal√°rio</th></tr></thead>
+                <tbody>
+                    <c:forEach var="employee" items="${lista}">
+                        <tr>
+                            <td><c:out value="${employee.nome}"/></td>
+                            <td><c:out value="${employee.cargo}"/></td>
+                            <td><c:out value="${employee.sal}"/></td>
+                        </tr>
+                    </c:forEach>
+                </tbody>
             </table>
-        </div>
+        </c:if>
     </body>
 </html>

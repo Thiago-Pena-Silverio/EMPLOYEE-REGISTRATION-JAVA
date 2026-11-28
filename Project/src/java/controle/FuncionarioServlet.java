@@ -13,41 +13,40 @@ import modelo.Funcionario;
 @WebServlet(urlPatterns = "/controle")
 public class FuncionarioServlet extends HttpServlet {
 
-    private ArrayList<Funcionario> lista = new ArrayList<>();
-
-    @Override
-    protected void service(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        super.service(req, resp);
-    }
+    private final ArrayList<Funcionario> lista = new ArrayList<>();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         //Requisição
         RequestDispatcher rq = req.getRequestDispatcher("index.jsp");
-        req.setAttribute("lista", lista);
+        synchronized (lista) {
+            req.setAttribute("lista", new ArrayList<>(lista));
+        }
         rq.forward(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        req.setCharacterEncoding("UTF-8");
         try {
 //Recebendo os parâmetros
             String nome = req.getParameter("nome");
             String cargo = req.getParameter("cargo");
-            float sal = Float.parseFloat(req.getParameter("sal"));
+            float sal = Float.parseFloat(java.util.Objects.toString(req.getParameter("sal"), ""));
 
             //Cadastrar
             Funcionario f = new Funcionario();
             f.setNome(nome);
             f.setCargo(cargo);
             f.setSal(sal);
-            lista.add(f);
+            synchronized (lista) {
+                lista.add(f);
+                req.setAttribute("lista", new ArrayList<>(lista));
+            }
             //Enviando mensagem de sucesso!
             RequestDispatcher rq = req.getRequestDispatcher("index.jsp");
             req.setAttribute("sucesso", "Cadastro realizado!");
             rq.forward(req, resp);
-        
-            resp.sendRedirect("index.jsp");//Requisição a partir do browser
         } catch (IllegalArgumentException e) {
             RequestDispatcher rq = req.getRequestDispatcher("erro.jsp");
             req.setAttribute("erro", e.getMessage());
